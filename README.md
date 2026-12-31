@@ -44,18 +44,25 @@ The local graph executes very quickly. Some stages may complete between browser 
 
 ## Architecture
 
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[User Interface] --> B[FastAPI Backend]
+    B <--> D[(SQLite Database)]
+    B --> C[LangGraph Orchestrator]
+    C --> E[Planner Agent]
+    E --> F[Researcher Agent]
+    G[Local Evidence] --> F
+    F --> H[Writer Agent]
+    H --> I[Critic Agent]
+    I --> J{Review Result}
+    J -->|Passed| K[Final Report]
+    J -->|Revise| H
+    J -->|Limit reached or no evidence| M[Unapproved Draft]
+    K --> L[PDF Export]
+    M --> L
 ```
-Browser (HTML/CSS/JS)
-        | authenticated local API
-        v
-FastAPI --> SQLite (per-account tasks, reports, events, sessions)
-        |
-        v
-LangGraph: Planner -> Researcher -> Writer -> Critic
-                                         ^       |
-                                         | revise| (bounded)
-                                         +-------+
-                                  end -> report / draft
 ```
 
 Researcher ranks local notes by overlapping meaningful keywords; notes are not guaranteed to be relevant or correct. Writer assembles the actual selected text. Critic checks required sections (25), evidence presence (25), citation coverage (25), citation integrity (15), and limitation disclosure (10). Missing evidence is not repeatedly rewritten. Unsupported topics need supplied evidence. Selected notes are stored in the current user's report; do not include sensitive information.
